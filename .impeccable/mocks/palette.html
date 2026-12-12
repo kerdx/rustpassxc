@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>RustPassXC — B, palette</title>
+<style>
+@font-face{font-family:Inter;src:url('fonts/inter.ttf');font-weight:100 900;}
+@font-face{font-family:JBMono;src:url('fonts/mono.ttf');font-weight:100 800;}
+:root{
+  --bg:#F2F3F6; --line:rgba(12,16,24,.075); --line2:rgba(12,16,24,.14);
+  --ink1:#0B0D12; --ink2:#4C525C; --ink3:#6B7280; --accent:#1E4BD8; --accent-soft:rgba(30,75,216,.08);
+  --ok:#0E9F6E;
+  --sh-lg:0 40px 80px -40px rgba(12,16,24,.45),0 10px 24px -12px rgba(12,16,24,.18);
+}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:800px;overflow:hidden;position:relative;font-family:Inter,system-ui,sans-serif;font-size:13px;
+  color:var(--ink1);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 520px at 12% -10%,#E8ECFA 0%,rgba(232,236,250,0) 60%),
+             radial-gradient(700px 420px at 96% 8%,#EDEFF3 0%,rgba(237,239,243,0) 55%),var(--bg)}
+kbd{font-family:JBMono,monospace;font-size:10px;color:var(--ink3);background:#fff;border:1px solid var(--line2);
+  border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+
+/* blurred app behind */
+.ghost{position:absolute;inset:0;filter:blur(5px);opacity:.9;pointer-events:none}
+.g-top{height:56px;background:rgba(255,255,255,.8);border-bottom:1px solid var(--line)}
+.g-grid{display:grid;grid-template-columns:264px 1fr;height:744px}
+.g-side{background:rgba(255,255,255,.7);border-right:1px solid var(--line);padding:16px 12px}
+.g-block{height:38px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px}
+.g-main{padding:22px 26px}
+.g-title{width:210px;height:26px;border-radius:6px;background:#E3E6EC}
+.g-list{margin-top:22px;height:330px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.veil{position:absolute;inset:0;background:rgba(240,242,246,.38);backdrop-filter:blur(5px) saturate(1.15)}
+
+/* palette */
+.palette{position:absolute;left:50%;top:132px;transform:translateX(-50%);width:648px;background:rgba(255,255,255,.96);
+  border:1px solid var(--line2);border-radius:16px;box-shadow:var(--sh-lg);overflow:hidden}
+.inrow{display:flex;align-items:center;gap:11px;height:56px;padding:0 18px;border-bottom:1px solid var(--line)}
+.inrow .q{font-size:15px;color:var(--ink1);letter-spacing:-.01em;font-weight:500}
+.inrow .caret{width:1.5px;height:18px;background:var(--accent);margin-left:-3px}
+.inrow .keys{margin-left:auto;display:flex;gap:4px}
+.group-h{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:650;padding:10px 18px 6px}
+.res{display:flex;align-items:center;gap:12px;height:48px;padding:0 18px;font-size:13px}
+.res.sel{background:var(--accent-soft);box-shadow:inset 2.5px 0 0 var(--accent)}
+.ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:650;
+  background:#F3F5F9;border:1px solid var(--line);color:var(--ink2);font-family:JBMono,monospace}
+.res.sel .ic{background:#fff;border-color:rgba(30,75,216,.25);color:var(--accent)}
+.res .t{font-weight:550;letter-spacing:-.005em}
+.res .s{font-size:11.5px;color:var(--ink3)}
+.res .right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink3)}
+.match{color:var(--accent);font-weight:600}
+.foot{display:flex;align-items:center;gap:14px;height:44px;padding:0 18px;border-top:1px solid var(--line);
+  background:#FBFBFD;font-size:11px;color:var(--ink3)}
+.foot span{display:flex;align-items:center;gap:5px}
+.foot .r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+</style>
+</head>
+<body>
+  <div class="ghost">
+    <div class="g-top"></div>
+    <div class="g-grid">
+      <div class="g-side">
+        <div class="g-block"></div><div class="g-block"></div>
+        <div style="height:14px"></div>
+        <div class="g-block"></div><div class="g-block"></div><div class="g-block"></div>
+      </div>
+      <div class="g-main"><div class="g-title"></div><div class="g-list"></div></div>
+    </div>
+  </div>
+  <div class="veil"></div>
+
+  <div class="palette">
+    <div class="inrow">
+      <span style="color:var(--ink3);font-size:15px">⌕</span>
+      <span class="q">ban</span><span class="caret"></span>
+      <span class="keys"><kbd>⌘</kbd><kbd>K</kbd></span>
+    </div>
+
+    <div class="group-h">Voci</div>
+    <div class="res sel">
+      <span class="ic">BD</span>
+      <div><div class="t"><span class="match">Ban</span>ca demo</div><div class="s">mario.rossi · bancafinta.example</div></div>
+      <div class="right"><span>Password</span><kbd>↵</kbd></div>
+    </div>
+    <div class="res">
+      <span class="ic">BD</span>
+      <div><div class="t">Carta <span class="match">ban</span>comat</div><div class="s">PIN e coordinate · gruppo Banca</div></div>
+      <div class="right"><span>Banca</span></div>
+    </div>
+
+    <div class="group-h">Azioni</div>
+    <div class="res">
+      <span class="ic">⧉</span>
+      <div><div class="t">Copia password di <span class="match">Ban</span>ca demo</div><div class="s">sparisce dagli appunti in 30s</div></div>
+      <div class="right"><kbd>⌘ C</kbd></div>
+    </div>
+    <div class="res">
+      <span class="ic">⚿</span>
+      <div><div class="t">Genera una password da 24 caratteri</div><div class="s">con simboli, senza caratteri ambigui</div></div>
+      <div class="right"><kbd>⌘ G</kbd></div>
+    </div>
+
+    <div class="foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> muovi</span>
+      <span><kbd>↵</kbd> apri</span>
+      <span><kbd>⌘ C</kbd> copia</span>
+      <span class="r"><span class="dot"></span>demo2.kdbx</span>
+    </div>
+  </div>
+</body>
+</html>

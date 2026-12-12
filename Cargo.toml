@@ -1,0 +1,20 @@
+[package]
+name = "rustpassxc"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+zeroize = "1"
+arboard = { version = "3.7.0", features = ["wayland-data-control"] }
+eframe = { version = "0.37", default-features = false, features = [
+    "glow",
+    "default_fonts",
+    "wayland",
+    "x11",
+] }
+keepass = { version = "0.18.7", features = ["save_kdbx4", "totp"] }
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+getrandom = "0.4.4"
+
+[profile.dev]
+opt-level = 1

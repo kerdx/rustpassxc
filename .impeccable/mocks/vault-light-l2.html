@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>RustPassXC — chiaro ossido</title>
+<style>
+@font-face{font-family:Inter;src:url('fonts/inter.ttf');font-weight:100 900;}
+@font-face{font-family:InstrumentSerif;src:url('fonts/serif.ttf');font-weight:400;}
+@font-face{font-family:JBMono;src:url('fonts/mono.ttf');font-weight:100 800;}
+:root{
+  --bg:#0F1012; --s1:#16181B; --s2:#1C1F23; --s3:#23272C;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --t1:#E9EAEC; --t2:#AEB4BC; --t3:#8A9199;
+  --brass:#C6A972; --brass-hi:#D9C08D; --brass-dim:rgba(198,169,114,.12);
+  --ok:#7FB08A;
+}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:800px;background:var(--bg);color:var(--t1);
+  font-family:Inter,system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:236px 1fr 344px;grid-template-rows:52px 1fr 40px;
+  overflow:hidden}
+
+/* top bar */
+.topbar{grid-column:1/4;display:flex;align-items:center;gap:18px;padding:0 16px;
+  border-bottom:1px solid var(--line);background:var(--s1)}
+.brand{display:flex;align-items:center;gap:9px;font-family:InstrumentSerif,serif;font-size:17px;letter-spacing:.01em}
+.brand .dot{width:7px;height:7px;border-radius:2px;background:var(--brass);box-shadow:0 0 0 3px var(--brass-dim)}
+.search{flex:1;max-width:420px;height:30px;display:flex;align-items:center;gap:8px;
+  padding:0 10px;border:1px solid var(--line2);border-radius:7px;background:var(--s2);color:var(--t3)}
+.search span{color:var(--t1);opacity:.7}
+.kbd{margin-left:auto;font-family:JBMono,monospace;font-size:10.5px;color:var(--t3);
+  border:1px solid var(--line2);border-radius:4px;padding:1px 5px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--t2)}
+.iconbtn{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;border:1px solid transparent}
+.iconbtn:hover{background:var(--s3);border-color:var(--line)}
+.locked-pill{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t3);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px 3px 7px}
+.locked-pill b{color:var(--t2);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* left rail */
+.rail{border-right:1px solid var(--line);background:var(--s1);padding:14px 10px;display:flex;flex-direction:column;gap:18px}
+.rail h6{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);font-weight:600;padding:0 8px;margin-bottom:7px}
+.db{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;color:var(--t2)}
+.db.active{background:var(--s3);color:var(--t1);border:1px solid var(--line)}
+.db .name{font-weight:500;font-size:12.5px}
+.db .meta{font-size:10.5px;color:var(--t3);margin-left:auto;font-family:JBMono,monospace}
+.group{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;color:var(--t2)}
+.group.active{background:var(--brass-dim);color:var(--t1);position:relative}
+.group.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:2px;background:var(--brass);border-radius:2px}
+.group .n{margin-left:auto;font-size:10.5px;color:var(--t3);font-family:JBMono,monospace}
+.rail .spacer{flex:1}
+.primary{height:32px;border-radius:7px;background:var(--brass);color:#14120C;font-weight:600;font-size:12.5px;
+  display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.01em}
+.hint{font-size:10.5px;color:var(--t3);text-align:center;margin-top:8px;font-family:JBMono,monospace}
+
+/* main list */
+main{background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.crumbs{display:flex;align-items:baseline;gap:8px;padding:16px 20px 10px}
+.crumbs h1{font-family:InstrumentSerif,serif;font-size:25px;font-weight:400;letter-spacing:.005em}
+.crumbs .path{font-size:11.5px;color:var(--t3)}
+.crumbs .count{margin-left:auto;font-size:11px;color:var(--t3);font-family:JBMono,monospace}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);font-weight:600;
+  text-align:left;padding:0 12px 8px;border-bottom:1px solid var(--line)}
+tbody tr{height:54px;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--s1)}
+tbody tr.sel{background:var(--brass-dim);box-shadow:inset 2px 0 0 var(--brass)}
+td{padding:0 12px;vertical-align:middle;overflow:hidden}
+.ttl{font-weight:500;font-size:13.5px;letter-spacing:-.005em}
+.sub{font-size:11.5px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:10.5px;color:var(--t2);border:1px solid var(--line2);border-radius:999px;padding:2px 7px}
+.mono{font-family:JBMono,monospace;font-size:11.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.rowacts{display:flex;gap:4px;justify-content:flex-end;opacity:0}
+tr:hover .rowacts{opacity:1}
+.chip{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--t2)}
+
+/* inspector */
+aside{border-left:1px solid var(--line);background:var(--s1);padding:18px 18px 0;display:flex;flex-direction:column;gap:16px}
+aside .eyebrow{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);font-weight:600}
+aside h2{font-family:InstrumentSerif,serif;font-size:24px;font-weight:400;line-height:1.15;margin-top:6px}
+aside .url{font-family:JBMono,monospace;font-size:11.5px;color:var(--t3);margin-top:6px}
+.fields{display:flex;flex-direction:column;gap:1px}
+.field{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;background:var(--s2);border:1px solid var(--line)}
+.field .lab{font-size:10.5px;color:var(--t3);width:58px;flex:none;text-transform:uppercase;letter-spacing:.06em}
+.field .val{font-family:JBMono,monospace;font-size:12px;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field .copy{margin-left:auto;color:var(--t3);font-size:10.5px;border:1px solid var(--line2);border-radius:5px;padding:2px 6px}
+.totp{display:flex;align-items:center;gap:12px;padding:10px;border-radius:7px;border:1px solid var(--brass-dim);background:linear-gradient(180deg,rgba(198,169,114,.07),rgba(198,169,114,.02))}
+.ring{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--brass) 0 68%,rgba(255,255,255,.08) 68% 100%);
+  display:grid;place-items:center;flex:none}
+.ring i{width:24px;height:24px;border-radius:50%;background:var(--s1);display:block}
+.code{font-family:JBMono,monospace;font-size:15px;letter-spacing:.12em}
+.note{font-size:12px;color:var(--t2);line-height:1.5}
+aside .actions{margin-top:auto;display:flex;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.ghost{height:30px;flex:1;border-radius:7px;border:1px solid var(--line2);color:var(--t2);display:grid;place-items:center;font-size:12px}
+.ghost.danger{color:#E06A5F;border-color:rgba(224,106,95,.28)}
+
+/* status bar */
+.status{grid-column:1/4;display:flex;align-items:center;gap:14px;padding:0 16px;border-top:1px solid var(--line);
+  background:var(--s1);font-size:11px;color:var(--t3);font-family:JBMono,monospace}
+.status .ok{color:var(--ok)}
+
+:root{
+  --bg:#F4F1EC; --s1:#FBF9F5; --s2:#FFFFFF; --s3:#EFEAE2;
+  --line:rgba(28,24,18,.09); --line2:rgba(28,24,18,.17);
+  --t1:#17181A; --t2:#4C5054; --t3:#6E7276;
+  --brass:#B98F45; --brass-hi:#A97F36; --brass-dim:rgba(185,143,69,.13);
+  --ok:#2F7A52; --danger:#B23B32;
+}
+body{background:var(--bg);color:var(--t1)}
+body::before{opacity:.5}
+.topbar,.rail,aside,.status{background:var(--s1)}
+.card{box-shadow:0 20px 44px -26px rgba(40,32,20,.35),0 1px 0 0 rgba(255,255,255,.9) inset}
+.brand .dot{box-shadow:0 0 0 3px var(--brass-dim)}
+.primary{color:#1A1509}
+.kbd,kbd{background:#fff}
+.group.active::before{background:var(--brass)}
+.iconbtn:hover{background:#F1EDE6}
+.field,.search{background:var(--s2)}
+aside h2, h1, .crumbs h1, .brand{color:var(--t1)}
+.eyebrow{color:#7A5C28}
+.ring i{background:var(--s1)}
+.totp{background:linear-gradient(180deg,rgba(185,143,69,.10),rgba(185,143,69,.03));border-color:rgba(185,143,69,.22)}
+tr.sel{background:var(--brass-dim)}
+tbody tr:hover{background:#F7F3EC}
+.ghost{background:#fff;color:var(--t2)}
+.src{background:#F1EDE6}
+.ghost.danger{color:var(--danger);border-color:rgba(178,59,50,.25)}
+.mono,.sub,.path,.url,.status{color:var(--t3)}
+
+main{background:#FFFFFF}
+.rail,aside{background:#F7F3EC}
+.topbar{background:#FBF9F5;box-shadow:0 1px 0 rgba(28,24,18,.06),0 6px 16px -14px rgba(40,32,20,.35)}
+.status{background:#F7F3EC}
+.field{background:#F6F2EA;border-color:var(--line)}
+.card{background:#FFFFFF}
+.search{background:#FFFFFF}
+thead th{border-bottom-color:rgba(28,24,18,.12)}
+tbody tr{border-bottom-color:rgba(28,24,18,.07)}
+.db.active{background:#FFFFFF;box-shadow:0 6px 16px -12px rgba(40,32,20,.45),0 1px 0 rgba(255,255,255,.9) inset}
+
+:root{--brass:#7A2E2A; --brass-dim:rgba(122,46,42,.08); --brass-hi:#5E211E}
+.primary{background:#7A2E2A;color:#FFF6F2}
+.eyebrow{color:#7A2E2A}
+.totp{background:rgba(122,46,42,.06);border-color:rgba(122,46,42,.18)}
+.group.active{background:rgba(122,46,42,.07);color:#17181A}
+.group.active::before{background:#7A2E2A}
+tr.sel{background:rgba(122,46,42,.06)}
+.ring{background:conic-gradient(#7A2E2A 0 68%,rgba(122,46,42,.14) 68% 100%)}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>RustPassXC</div>
+    <div class="search"><span>⌕</span><span>Cerca in tutte le voci</span><span class="kbd">Ctrl K</span></div>
+    <div class="top-actions">
+      <div class="locked-pill">● <b>Blocco automatico 4:32</b></div>
+      <div class="iconbtn">⚙</div>
+      <div class="iconbtn">⇥</div>
+    </div>
+  </div>
+
+  <nav class="rail">
+    <div>
+      <h6>Database</h6>
+      <div class="db active"><span>▣</span><span class="name">demo2</span><span class="meta">4</span></div>
+      <div class="db"><span>▢</span><span class="name">demo</span><span class="meta" style="font-size:10px;letter-spacing:.04em">bloccato</span></div>
+    </div>
+    <div>
+      <h6>Gruppi</h6>
+      <div class="group active"><span>▸</span>Password<span class="n">4</span></div>
+      <div class="group"><span>▸</span>Lavoro<span class="n">0</span></div>
+      <div class="group"><span>▸</span>Banca<span class="n">0</span></div>
+      <div class="group"><span>▸</span>Cestino<span class="n">0</span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="primary">+ Nuova voce</div>
+    <div class="hint">Ctrl N</div>
+  </nav>
+
+  <main>
+    <div class="crumbs">
+      <h1>Password</h1>
+      <span class="path">demo2.kdbx › Password</span>
+      <span class="count">4 voci</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th style="width:44%">Voce</th><th style="width:22%">Categoria</th><th style="width:22%">Modifica</th><th style="width:12%"></th></tr>
+      </thead>
+      <tbody>
+        <tr class="sel">
+          <td><div class="ttl">Banca demo</div><div class="sub">mario.rossi</div></td>
+          <td><span class="tag">Banca</span></td>
+          <td class="mono">12/12/26 08:39</td>
+          <td><div class="rowacts"><div class="chip">⧉</div><div class="chip">→</div></div></td>
+        </tr>
+        <tr>
+          <td><div class="ttl">Email lavoro</div><div class="sub">mario@example.com</div></td>
+          <td><span class="tag">Lavoro</span></td>
+          <td class="mono">12/12/26 08:39</td>
+          <td><div class="rowacts"><div class="chip">⧉</div><div class="chip">→</div></div></td>
+        </tr>
+        <tr>
+          <td><div class="ttl">GitHub</div><div class="sub">alice@example.com</div></td>
+          <td><span class="tag">Sviluppo</span></td>
+          <td class="mono">12/12/26 08:39</td>
+          <td><div class="rowacts"><div class="chip">⧉</div><div class="chip">→</div></div></td>
+        </tr>
+        <tr>
+          <td><div class="ttl">Server di produzione</div><div class="sub">root · ssh://server.example</div></td>
+          <td><span class="tag">Infrastruttura</span></td>
+          <td class="mono">12/12/26 08:39</td>
+          <td><div class="rowacts"><div class="chip">⧉</div><div class="chip">→</div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <aside>
+    <div>
+      <div class="eyebrow">Gruppo Password</div>
+      <h2>Banca demo</h2>
+      <div class="url">https://bancafinta.example</div>
+    </div>
+    <div class="fields">
+      <div class="field"><span class="lab">Utente</span><span class="val">mario.rossi</span><span class="copy">copia</span></div>
+      <div class="field"><span class="lab">Password</span><span class="val">••••••••••••••••</span><span class="copy">copia</span></div>
+    </div>
+    <div class="totp">
+      <div class="ring"><i></i></div>
+      <div>
+        <div class="code">471 208</div>
+        <div class="sub" style="margin-top:3px">scade tra 18s</div>
+      </div>
+    </div>
+    <div class="note">Conto principale. Accesso solo con 2FA; il codice di recupero è nel gruppo Banca.</div>
+    <div class="actions">
+      <div class="ghost">Apri URL</div>
+      <div class="ghost">Modifica</div>
+      <div class="ghost danger">Elimina</div>
+    </div>
+  </aside>
+
+  <div class="status">
+    <span class="ok">● sbloccato</span>
+    <span>KDBX 4 · Argon2id</span>
+    <span>demo2.kdbx</span>
+    <span style="margin-left:auto">4 voci · 2 gruppi</span>
+  </div>
+</body>
+</html>

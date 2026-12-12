@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>RustPassXC — sblocco</title>
+<style>
+@font-face{font-family:Inter;src:url('fonts/inter.ttf');font-weight:100 900;}
+@font-face{font-family:InstrumentSerif;src:url('fonts/serif.ttf');font-weight:400;}
+@font-face{font-family:JBMono;src:url('fonts/mono.ttf');font-weight:100 800;}
+:root{
+  --bg:#0F1012; --s1:#16181B; --s2:#1C1F23; --s3:#23272C;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --t1:#E9EAEC; --t2:#AEB4BC; --t3:#8A9199;
+  --brass:#C6A972; --brass-hi:#D9C08D; --brass-dim:rgba(198,169,114,.12);
+}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:800px;background:var(--bg);color:var(--t1);overflow:hidden;
+  font-family:Inter,system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased;
+  display:grid;place-items:center;position:relative}
+/* quiet backdrop: one soft brass pool, no gradient soup */
+body::before{content:"";position:absolute;width:900px;height:520px;left:50%;top:52%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(198,169,114,.07),rgba(198,169,114,0) 70%);pointer-events:none}
+.card{width:452px;background:var(--s1);border:1px solid var(--line);border-radius:14px;
+  padding:32px 32px 26px;position:relative;box-shadow:0 24px 60px -24px rgba(0,0,0,.8),0 2px 0 0 rgba(255,255,255,.03) inset}
+.brand{display:flex;align-items:center;gap:9px;font-family:InstrumentSerif,serif;font-size:15px;
+  color:var(--t2);margin-bottom:26px}
+.brand .dot{width:7px;height:7px;border-radius:2px;background:var(--brass);box-shadow:0 0 0 3px var(--brass-dim)}
+h1{font-family:InstrumentSerif,serif;font-weight:400;font-size:33px;line-height:1.12;letter-spacing:.005em}
+.path{font-family:JBMono,monospace;font-size:11px;color:var(--t3);margin-top:9px;word-break:break-all}
+form{margin-top:24px;display:flex;flex-direction:column;gap:14px}
+label{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);font-weight:600}
+.input{height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:8px;
+  background:var(--s2);border:1px solid var(--line2)}
+.input.focus{border-color:var(--brass);box-shadow:0 0 0 3px var(--brass-dim)}
+.input .val{font-family:JBMono,monospace;font-size:13.5px;letter-spacing:.22em;color:var(--t1)}
+.input .caret{width:1.5px;height:16px;background:var(--brass);margin-left:-2px}
+.input .eye{margin-left:auto;color:var(--t3);font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:2px 6px}
+.keyrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;
+  border:1px dashed var(--line2);color:var(--t2)}
+.keyrow .chip{border:1px solid var(--line2);border-radius:5px;padding:1px 6px;font-family:JBMono,monospace;font-size:10.5px;color:var(--t3)}
+.keyrow .name{font-family:JBMono,monospace;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keyrow .swap{margin-left:auto;font-size:11px;color:var(--t3)}
+button{all:unset;box-sizing:border-box;height:40px;border-radius:8px;text-align:center;font-weight:600;font-size:13.5px;cursor:default}
+.primary{background:var(--brass);color:#14120C;box-shadow:0 1px 0 rgba(255,255,255,.25) inset}
+.secondary{border:1px solid var(--line2);color:var(--t2);height:36px;font-weight:500;font-size:12.5px}
+.meta{display:flex;align-items:center;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:11px;color:var(--t3);font-family:JBMono,monospace}
+.meta .right{margin-left:auto}
+kbd{border:1px solid var(--line2);border-radius:4px;padding:1px 5px;font-family:JBMono,monospace;font-size:10px}
+.corner{position:absolute;bottom:22px;right:24px;font-size:10.5px;color:var(--t3);font-family:JBMono,monospace}
+
+:root{
+  --bg:#F4F1EC; --s1:#FBF9F5; --s2:#FFFFFF; --s3:#EFEAE2;
+  --line:rgba(28,24,18,.09); --line2:rgba(28,24,18,.17);
+  --t1:#17181A; --t2:#4C5054; --t3:#6E7276;
+  --brass:#B98F45; --brass-hi:#A97F36; --brass-dim:rgba(185,143,69,.13);
+  --ok:#2F7A52; --danger:#B23B32;
+}
+body{background:var(--bg);color:var(--t1)}
+body::before{opacity:.5}
+.topbar,.rail,aside,.status{background:var(--s1)}
+.card{box-shadow:0 20px 44px -26px rgba(40,32,20,.35),0 1px 0 0 rgba(255,255,255,.9) inset}
+.brand .dot{box-shadow:0 0 0 3px var(--brass-dim)}
+.primary{color:#1A1509}
+.kbd,kbd{background:#fff}
+.group.active::before{background:var(--brass)}
+.iconbtn:hover{background:#F1EDE6}
+.field,.search{background:var(--s2)}
+aside h2, h1, .crumbs h1, .brand{color:var(--t1)}
+.eyebrow{color:#7A5C28}
+.ring i{background:var(--s1)}
+.totp{background:linear-gradient(180deg,rgba(185,143,69,.10),rgba(185,143,69,.03));border-color:rgba(185,143,69,.22)}
+tr.sel{background:var(--brass-dim)}
+tbody tr:hover{background:#F7F3EC}
+.ghost{background:#fff;color:var(--t2)}
+.src{background:#F1EDE6}
+.ghost.danger{color:var(--danger);border-color:rgba(178,59,50,.25)}
+.mono,.sub,.path,.url,.status{color:var(--t3)}
+
+main{background:#FFFFFF}
+.rail,aside{background:#F7F3EC}
+.topbar{background:#FBF9F5;box-shadow:0 1px 0 rgba(28,24,18,.06),0 6px 16px -14px rgba(40,32,20,.35)}
+.status{background:#F7F3EC}
+.field{background:#F6F2EA;border-color:var(--line)}
+.card{background:#FFFFFF}
+.search{background:#FFFFFF}
+thead th{border-bottom-color:rgba(28,24,18,.12)}
+tbody tr{border-bottom-color:rgba(28,24,18,.07)}
+.db.active{background:#FFFFFF;box-shadow:0 6px 16px -12px rgba(40,32,20,.45),0 1px 0 rgba(255,255,255,.9) inset}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><span class="dot"></span>RustPassXC</div>
+    <h1>Sblocca il tuo database</h1>
+    <div class="path">/home/kerd/Progetti/craft-anything/demo2.kdbx</div>
+
+    <form>
+      <div>
+        <label>Password principale</label>
+        <div class="input focus" style="margin-top:8px">
+          <span class="val">••••••••••••</span><span class="caret"></span>
+          <span class="eye">mostra</span>
+        </div>
+      </div>
+      <div class="keyrow">
+        <span class="chip">file chiave</span>
+        <span class="name">demo.key</span>
+        <span class="swap">cambia</span>
+      </div>
+      <button class="primary">Sblocca</button>
+      <button class="secondary">Sblocca solo con il file chiave</button>
+    </form>
+
+    <div class="meta">
+      <span>Argon2id</span><span>·</span><span>KDBX 4</span>
+      <span class="right"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+    </div>
+  </div>
+  <div class="corner">demo2.kdbx · 4 voci</div>
+</body>
+</html>
